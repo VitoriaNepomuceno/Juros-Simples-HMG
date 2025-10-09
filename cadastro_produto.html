@@ -10,7 +10,7 @@
   ">
   <meta http-equiv="X-Frame-Options" content="DENY">
   <meta http-equiv="Cache-Control" content="no-store" />
-  <title>Banda Juros Simpres</title>
+  <title>Banda Juros Simpres - Cadastro de Produto</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
   <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
@@ -31,10 +31,30 @@
       </div>
     </div>
  
-    <div class="imagem-banner alerta"> <!--banner principal-->   
-        <h3> 
-          EM CONSTRUÇÃO
-        </h3>
+    <div class="imagem-banner cadastro-form"> 
+        <h1>Cadastro de Novo Produto</h1>
+        <form action="#" method="POST">
+            <div>
+                <label for="nome">Nome do Produto:</label>
+                <input type="text" id="nome" name="nome" placeholder="Ex: Camiseta Juros Simples" required>
+            </div>
+            <div>
+                <label for="descricao">Descrição:</label>
+                <textarea id="descricao" name="descricao" rows="4" placeholder="Descrição detalhada do produto e tamanhos disponíveis." required></textarea>
+            </div>
+            <div>
+                <label for="preco">Preço (R$):</label>
+                <input type="number" id="preco" name="preco" min="0.01" step="0.01" placeholder="0.00" required>
+            </div>
+            <div>
+                <label for="imagem">URL da Imagem:</label>
+                <input type="text" id="imagem" name="imagem" placeholder="Ex: ./img/produtos/camiseta.jpg">
+            </div>
+            <div>
+                <button type="submit">Cadastrar Produto</button>
+            </div>
+        </form>
+        <p style="color:rgb(45, 230, 255); margin-top: 20px;">*Este é um formulário de demonstração e não salva os dados no servidor.</p>
     </div>
   </main>
 

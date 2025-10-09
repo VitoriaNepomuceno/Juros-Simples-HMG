@@ -10,14 +10,14 @@
   ">
   <meta http-equiv="X-Frame-Options" content="DENY">
   <meta http-equiv="Cache-Control" content="no-store" />
-  <title>Banda Juros Simpres</title>
+  <title>Banda Juros Simpres - Produtos</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
   <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
   <script src="/js/script.js"></script>
 </head>
 <body class="body_css imagem">
-  <main>
+  <main class="main_produtos">
     <div class="imagem-banner navbar ">
        <div class="navbar-esquerda">
         <a href="index.html">Início</a>
@@ -31,12 +31,61 @@
       </div>
     </div>
  
-    <div class="imagem-banner alerta"> <!--banner principal-->   
-        <h3 > 
-           EM CONSTRUÇÃO
-        </h3>
+    <div class="titulo_produtos imagem-banner">
+        <h1>Nossos Produtos</h1>
     </div>
+    
+    <div class="produtos-container imagem-banner">
+        
+        <div class="produto-card">
+            <img src="./img/logo.png" alt="Camiseta Juros Simples">
+            <h2>Camiseta Oficial</h2>
+            <p>Vista o rock da Juros Simples! Camiseta preta 100% algodão com a logo da banda em silk. Disponível nos tamanhos P, M, G, GG.</p>
+            <p class="preco">R$ 59,90</p>
+            <a href="#" class="btn-whatsapp" data-product="Camiseta Oficial (R$ 59,90)">Comprar no WhatsApp</a>
+        </div>
+        
+        <div class="produto-card">
+            <img src="./img/banda2.jpg" alt="EP Juros Simples">
+            <h2>EP 'Juros Zero' (CD)</h2>
+            <p>Nosso primeiro EP em formato físico. Inclui faixas bônus e encarte exclusivo. Garanta o seu e ajude a financiar o próximo álbum!</p>
+            <p class="preco">R$ 29,90</p>
+            <a href="#" class="btn-whatsapp" data-product="EP 'Juros Zero' (R$ 29,90)">Comprar no WhatsApp</a>
+        </div>
+
+        <div class="produto-card">
+            <img src="./img/logo.png" alt="Caneca Juros Simples">
+            <h2>Caneca Rock'n'Roll</h2>
+            <p>Perfeita para o seu café antes do show ou ensaio. Caneca de cerâmica branca com a logo da Juros Simples.</p>
+            <p class="preco">R$ 34,90</p>
+            <a href="#" class="btn-whatsapp" data-product="Caneca Rock'n'Roll (R$ 34,90)">Comprar no WhatsApp</a>
+        </div>
+        
+    </div>
+
   </main>
+  
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const whatsappNumber = '5531997275290'; // Número de telefone para contato
+        const whatsappBaseUrl = 'https://api.whatsapp.com/send?phone=' + whatsappNumber + '&text=';
+        
+        document.querySelectorAll('.btn-whatsapp').forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                const productName = this.getAttribute('data-product');
+                let message = `Olá! Gostaria de comprar o seguinte produto da Banda Juros Simples: ${productName}. Por favor, me ajude a finalizar o pedido.`;
+                
+                // Codifica a mensagem para URL
+                const encodedMessage = encodeURIComponent(message);
+                
+                // Cria o link completo e redireciona
+                const whatsappLink = whatsappBaseUrl + encodedMessage;
+                window.open(whatsappLink, '_blank');
+            });
+        });
+    });
+  </script>
 
     <footer >
     <div > 
