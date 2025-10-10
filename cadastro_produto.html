@@ -4,17 +4,39 @@
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="
     default-src 'self';
-    style-src 'self' https://cdnjs.cloudflare.com;
+    style-src 'self' https://cdnjs.cloudflare.com 'unsafe-inline'; 
     font-src 'self' https://cdnjs.cloudflare.com;
-    script-src 'self' https://code.jquery.com;
+    script-src 'self' https://code.jquery.com https://www.gstatic.com 'unsafe-inline';
+    connect-src 'self' https://firestore.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://firebasestorage.googleapis.com;
   ">
-  <meta http-equiv="X-Frame-Options" content="DENY">
   <meta http-equiv="Cache-Control" content="no-store" />
   <title>Banda Juros Simpres - Cadastro de Produto</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
   <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-  <script src="/js/script.js"></script>
+  
+  <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-firestore.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-storage.js"></script>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBfcfEFiaZOvh5QxePXkbwqE-aPWlpy5kQ",
+      authDomain: "juros-simples-site.firebaseapp.com",
+      projectId: "juros-simples-site",
+      storageBucket: "juros-simples-site.firebasestorage.app",
+      messagingSenderId: "442413466029",
+      appId: "1:442413466029:web:7818f12c547b3c9ce2a124",
+      measurementId: "G-9P99CN9HDS"
+    };
+
+    // Inicializa o Firebase
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+    const storage = firebase.storage(); 
+  </script>
+  
+  <script src="js/script.js"></script>
 </head>
 <body class="body_css imagem">
   <main>
@@ -33,7 +55,7 @@
  
     <div class="imagem-banner cadastro-form"> 
         <h1>Cadastro de Novo Produto</h1>
-        <form action="#" method="POST">
+        <form id="formCadastroProduto" action="#" method="POST">
             <div>
                 <label for="nome">Nome do Produto:</label>
                 <input type="text" id="nome" name="nome" placeholder="Ex: Camiseta Juros Simples" required>
@@ -47,18 +69,83 @@
                 <input type="number" id="preco" name="preco" min="0.01" step="0.01" placeholder="0.00" required>
             </div>
             <div>
-                <label for="imagem">URL da Imagem:</label>
-                <input type="text" id="imagem" name="imagem" placeholder="Ex: ./img/produtos/camiseta.jpg">
+                <label for="imagem">Imagem do Produto (Upload):</label>
+                <input type="file" id="imagem" name="imagem" accept="image/*" required>
             </div>
             <div>
                 <button type="submit">Cadastrar Produto</button>
             </div>
         </form>
-        <p style="color:rgb(45, 230, 255); margin-top: 20px;">*Este é um formulário de demonstração e não salva os dados no servidor.</p>
+        <p id="mensagemStatus" style="color:rgb(45, 230, 255); margin-top: 20px;">Preencha os dados e clique em Cadastrar.</p>
     </div>
   </main>
+  
+  <script>
+    document.getElementById('formCadastroProduto').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const statusElement = document.getElementById('mensagemStatus');
+        
+        const nome = document.getElementById('nome').value;
+        const descricao = document.getElementById('descricao').value;
+        const preco = parseFloat(document.getElementById('preco').value);
+        const fileInput = document.getElementById('imagem');
+        const file = fileInput.files[0]; 
 
-    <footer >
+        if (isNaN(preco)) {
+            statusElement.style.color = 'red';
+            statusElement.innerText = 'Erro: Preço inválido.';
+            return;
+        }
+        
+        if (!file) {
+            statusElement.style.color = 'red';
+            statusElement.innerText = 'Erro: Por favor, selecione uma imagem para upload.';
+            return;
+        }
+
+        try {
+            statusElement.style.color = 'yellow';
+            statusElement.innerText = '1/2 Enviando imagem para o Firebase Storage...';
+            
+            // 1. UPLOAD PARA O STORAGE
+            const storageRef = storage.ref();
+            const filePath = 'produtos/' + Date.now() + '-' + file.name;
+            const uploadTask = storageRef.child(filePath).put(file);
+
+            // Aguarda o upload terminar
+            const snapshot = await uploadTask;
+            
+            // 2. OBTÉM A URL PÚBLICA
+            const downloadURL = await snapshot.ref.getDownloadURL();
+            
+            statusElement.innerText = '2/2 Salvando dados do produto no Firestore...';
+
+            // 3. SALVA OS DADOS (com a URL) NO FIRESTORE
+            await db.collection("produto").add({
+                nome: nome,
+                descricao: descricao,
+                preco: preco,
+                imagem: downloadURL, 
+                criadoEm: firebase.firestore.FieldValue.serverTimestamp()
+            });
+
+            statusElement.style.color = 'lightgreen';
+            statusElement.innerText = 'Produto cadastrado e imagem enviada com sucesso!';
+            document.getElementById('formCadastroProduto').reset();
+            
+        } catch (error) {
+            console.error("Erro completo: ", error);
+            statusElement.style.color = 'red';
+            if (error.code && error.code.includes('unauthorized')) {
+                 statusElement.innerText = 'Erro de permissão: Verifique as Regras de Segurança do Firebase (Firestore e Storage).';
+            } else {
+                 statusElement.innerText = 'Erro ao cadastrar. Verifique o console para mais detalhes.';
+            }
+        }
+    });
+  </script>
+
+    <footer>
     <div > 
         <h2 class="h1_contato">Redes Sociais</h2> 
     </div>

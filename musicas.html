@@ -4,9 +4,10 @@
   <meta charset="UTF-8">
   <meta http-equiv="Content-Security-Policy" content="
     default-src 'self';
-    style-src 'self' https://cdnjs.cloudflare.com;
+    style-src 'self' https://cdnjs.cloudflare.com 'unsafe-inline'; 
     font-src 'self' https://cdnjs.cloudflare.com;
-    script-src 'self' https://code.jquery.com;
+    script-src 'self' https://code.jquery.com https://www.gstatic.com 'unsafe-inline';
+    connect-src 'self' https://firestore.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://firebasestorage.googleapis.com;
   ">
   <meta http-equiv="X-Frame-Options" content="DENY">
   <meta http-equiv="Cache-Control" content="no-store" />
