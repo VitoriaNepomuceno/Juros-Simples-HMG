@@ -2,23 +2,21 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Security-Policy" content="
     default-src 'self';
     style-src 'self' https://cdnjs.cloudflare.com 'unsafe-inline'; 
     font-src 'self' https://cdnjs.cloudflare.com;
     script-src 'self' https://code.jquery.com https://www.gstatic.com 'unsafe-inline';
-    connect-src 'self' https://firestore.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com https://firebasestorage.googleapis.com;
+    connect-src 'self' https://firestore.googleapis.com https://www.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://www.gstatic.com;
   ">
-  <meta http-equiv="Cache-Control" content="no-store" />
-  <title>Banda Juros Simpres - Cadastro de Produto</title>
+  <title>Banda Juros Simples - Cadastro de Produto</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
-  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-  
-  <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-app.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-firestore.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-storage.js"></script>
 
+  <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-auth.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.6.8/firebase-firestore.js"></script>
   <script>
     const firebaseConfig = {
       apiKey: "AIzaSyBfcfEFiaZOvh5QxePXkbwqE-aPWlpy5kQ",
@@ -29,160 +27,134 @@
       appId: "1:442413466029:web:7818f12c547b3c9ce2a124",
       measurementId: "G-9P99CN9HDS"
     };
-
-    // Inicializa o Firebase
     firebase.initializeApp(firebaseConfig);
     const db = firebase.firestore();
-    const storage = firebase.storage(); 
+    const auth = firebase.auth();
+
+    // Proteção de Rota
+    auth.onAuthStateChanged(function(user) {
+        if (!user) {
+            console.log("Usuário não autenticado. Redirecionando para login.html");
+            window.location.href = 'login.html';
+        }
+    });
   </script>
-  
-  <script src="js/script.js"></script>
 </head>
-<body class="body_css imagem">
-  <main>
-    <div class="imagem-banner navbar ">
-       <div class="navbar-esquerda">
-        <a href="index.html">Início</a>
-        <a href="musicas.html">Músicas</a>
-        <a href="contato.html">A Banda</a>
-        <a href="membros.html">Membros</a> 
-        <a href="produtos.html">Produtos</a>
-      </div>
-      <div class="navbar-direita">
-        <a href="login.html">Acesso Restrito</a>
-      </div>
+<body class="imagem-fundo">
+
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <a href="#">Admin</a>
     </div>
- 
-    <div class="imagem-banner cadastro-form"> 
+    <div class="navbar-toggler">
+      <i class="fa fa-bars"></i>
+    </div>
+    <div class="navbar-links">
+      <a href="cadastro_produto.html">Cadastrar Produto</a>
+      <a href="cadastro_musica.html">Cadastrar Música</a>
+      <a href="deletar_produto.html">Deletar Produto</a>
+      <a href="deletar_musica.html">Deletar Música</a>
+      <a href="#" id="logoutBtn">Sair</a>
+    </div>
+  </nav>
+
+  <main>
+    <div class="form-container">
         <h1>Cadastro de Novo Produto</h1>
-        <form id="formCadastroProduto" action="#" method="POST">
-            <div>
-                <label for="nome">Nome do Produto:</label>
-                <input type="text" id="nome" name="nome" placeholder="Ex: Camiseta Juros Simples" required>
-            </div>
-            <div>
-                <label for="descricao">Descrição:</label>
-                <textarea id="descricao" name="descricao" rows="4" placeholder="Descrição detalhada do produto e tamanhos disponíveis." required></textarea>
-            </div>
-            <div>
-                <label for="preco">Preço (R$):</label>
-                <input type="number" id="preco" name="preco" min="0.01" step="0.01" placeholder="0.00" required>
-            </div>
-            <div>
-                <label for="imagem">Imagem do Produto (Upload):</label>
-                <input type="file" id="imagem" name="imagem" accept="image/*" required>
-            </div>
-            <div>
-                <button type="submit">Cadastrar Produto</button>
-            </div>
+        <form id="formCadastroProduto">
+            <label for="nome">Nome do Produto:</label>
+            <input type="text" id="nome" name="nome" placeholder="Ex: Camiseta Juros Simples" required>
+            
+            <label for="descricao">Descrição:</label>
+            <textarea id="descricao" name="descricao" rows="4" placeholder="Descrição detalhada do produto e tamanhos disponíveis." required></textarea>
+            
+            <label for="preco">Preço (R$):</label>
+            <input type="number" id="preco" name="preco" min="0.01" step="0.01" placeholder="0.00" required>
+
+            <label for="imagem">Nome da Imagem:</label>
+            <input type="text" id="imagem" name="imagem" placeholder="Ex: camisa_branca.jpg">
+
+            <label for="linkMercadoLivre">Link Mercado Livre:</label>
+            <input type="url" id="linkMercadoLivre" name="linkMercadoLivre" placeholder="https://">
+
+            <label for="linkAmazon">Link Amazon:</label>
+            <input type="url" id="linkAmazon" name="linkAmazon" placeholder="https://">
+            
+            <button type="submit">Cadastrar Produto</button>
         </form>
-        <p id="mensagemStatus" style="color:rgb(45, 230, 255); margin-top: 20px;">Preencha os dados e clique em Cadastrar.</p>
+        <p id="mensagemStatus" style="margin-top: 20px;">Preencha os dados e clique em Cadastrar.</p>
     </div>
   </main>
-  
+
+  <footer>
+    <div class="divRepart">
+      <p><i class="fa fa-copyright"></i> 2025 Banda Juros Simples - Desenvolvido por 
+      <a href="https://www.instagram.com/Vitoria_Desenvolvedora" target="_blank"><i class="fa fa-instagram"></i>Vitoria</a></p>
+      <p>Contato: <a href="mailto:contato@jurossimples.com.br">contato@jurossimples.com.br</a></p>
+    </div>
+  </footer>
+
   <script>
+    document.getElementById('logoutBtn').addEventListener('click', function() {
+        auth.signOut().then(() => {
+            console.log('Logout bem-sucedido.');
+            window.location.href = 'login.html';
+        }).catch((error) => {
+            console.error('Erro ao fazer logout:', error);
+        });
+    });
+
     document.getElementById('formCadastroProduto').addEventListener('submit', async function(e) {
         e.preventDefault();
         const statusElement = document.getElementById('mensagemStatus');
-        
         const nome = document.getElementById('nome').value;
         const descricao = document.getElementById('descricao').value;
         const preco = parseFloat(document.getElementById('preco').value);
-        const fileInput = document.getElementById('imagem');
-        const file = fileInput.files[0]; 
+        const imagem = document.getElementById('imagem').value;
+        const linkMercadoLivre = document.getElementById('linkMercadoLivre').value;
+        const linkAmazon = document.getElementById('linkAmazon').value;
+
+        const user = auth.currentUser;
+        if (!user) {
+            statusElement.style.color = 'red';
+            statusElement.innerText = 'Você precisa estar logado para cadastrar um produto.';
+            return;
+        }
 
         if (isNaN(preco)) {
             statusElement.style.color = 'red';
             statusElement.innerText = 'Erro: Preço inválido.';
             return;
         }
-        
-        if (!file) {
-            statusElement.style.color = 'red';
-            statusElement.innerText = 'Erro: Por favor, selecione uma imagem para upload.';
-            return;
-        }
+
+        statusElement.style.color = 'yellow';
+        statusElement.innerText = 'Salvando dados do produto...';
 
         try {
-            statusElement.style.color = 'yellow';
-            statusElement.innerText = '1/2 Enviando imagem para o Firebase Storage...';
-            
-            // 1. UPLOAD PARA O STORAGE
-            const storageRef = storage.ref();
-            const filePath = 'produtos/' + Date.now() + '-' + file.name;
-            const uploadTask = storageRef.child(filePath).put(file);
-
-            // Aguarda o upload terminar
-            const snapshot = await uploadTask;
-            
-            // 2. OBTÉM A URL PÚBLICA
-            const downloadURL = await snapshot.ref.getDownloadURL();
-            
-            statusElement.innerText = '2/2 Salvando dados do produto no Firestore...';
-
-            // 3. SALVA OS DADOS (com a URL) NO FIRESTORE
             await db.collection("produto").add({
                 nome: nome,
                 descricao: descricao,
                 preco: preco,
-                imagem: downloadURL, 
+                imagem: imagem,
+                linkMercadoLivre: linkMercadoLivre,
+                linkAmazon: linkAmazon,
                 criadoEm: firebase.firestore.FieldValue.serverTimestamp()
             });
-
             statusElement.style.color = 'lightgreen';
-            statusElement.innerText = 'Produto cadastrado e imagem enviada com sucesso!';
+            statusElement.innerText = 'Produto cadastrado com sucesso!';
             document.getElementById('formCadastroProduto').reset();
-            
         } catch (error) {
-            console.error("Erro completo: ", error);
+            console.error("Erro ao salvar no Firestore: ", error);
             statusElement.style.color = 'red';
-            if (error.code && error.code.includes('unauthorized')) {
-                 statusElement.innerText = 'Erro de permissão: Verifique as Regras de Segurança do Firebase (Firestore e Storage).';
+            if (error.code && error.code.includes('permission-denied')) {
+                statusElement.innerText = 'Erro de permissão: Verifique as Regras de Segurança do Firestore.';
             } else {
-                 statusElement.innerText = 'Erro ao cadastrar. Verifique o console para mais detalhes.';
+                statusElement.innerText = 'Erro ao salvar dados do produto. Verifique o console.';
             }
         }
     });
   </script>
-
-    <footer>
-    <div > 
-        <h2 class="h1_contato">Redes Sociais</h2> 
-    </div>
-    </br>
-    <div class="contato_icones">     
-      <div class="container_contato"> 
-        <img src="./img/logoWhats.png" alt="Avatar" class="logo_contato" style="width:100%">
-        <div class="bloco_contato"> 
-          <div class="text_contatoW text_contato">
-            <a href="https://api.whatsapp.com/send?phone=5531997275290&fbclid=PAZXh0bgNhZW0CMTEAAadv4DQ2U8RJGF_9JF2iSQ043fHoKIQ_zygCHM0W0Pw7FAa9qmeqzw1ngtWZqQ_aem_HS6AjI0eyOrgm2AEju-YFg" target="_blank"><i class="fa fa-whatsapp"></i></a></div>
-        </div>
-      </div>
-      <div class="container_contato"> 
-        <img src="./img/logoInsta.png" alt="Avatar" class="logo_contato" style="width:100%">
-        <div class="bloco_contato"> 
-          <div class="text_contatoI text_contato">
-            <a href="https://www.instagram.com/bandajurossimples" target="_blank"><i class="fa fa-instagram"></i></a></div>
-        </div>
-      </div>
-      <div class="container_contato"> 
-        <img src="./img/logoYoutube.png" alt="Avatar" class="logo_contato" style="width:100%">
-        <div class="bloco_contato"> 
-          <div class="text_contatoY text_contato">
-            <a href="https://www.youtube.com/@bandajurossimples" target="_blank"><i class="fa fa-youtube"></i></a></div>
-        </div>
-      </div>
-    </div>
-    
-    <br>
-    
-    <div class="divRepart">
-      <p><i class="fa fa-copyright"></i> 2025 Banda Juros Simples - Desenvolvido por 
-      <a href="https://www.instagram.com/Vitoria_Desenvolvedora" target="_blank"><i class="fa fa-instagram"></i>Vitoria</a></p>
-      <p>Contato: <a href="mailto:contato@jurossimples.com.br">contato@jurossimples.com.br</a></p>
-    </div >    
-  </footer>
-
+  <script src="js/script.js"></script>
 
 </body>
 </html>
